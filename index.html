@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang='ko'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>버스 탑승 확인 시스템</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans KR',sans-serif;margin:0;padding:16px;background:#f5f7fa;color:#111}
+.container{max-width:900px;margin:0 auto}
+.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(0,0,0,0.08);margin-bottom:14px}
+h1,h2{margin:0 0 10px}
+label{display:block;margin-top:8px}
+input,button,select{font-size:15px;padding:8px;border-radius:8px;border:1px solid #ccc;width:100%;box-sizing:border-box;margin-top:4px}
+button{background:#007bff;color:#fff;border:none;cursor:pointer}
+button:hover{background:#0056b3}
+.center{text-align:center}
+.small{font-size:13px;color:#555}
+.success{color:green;font-weight:bold}
+.danger{color:red;font-weight:bold}
+</style>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'></script>
+</head>
+<body>
+<div class='container'>
+
+  <div id='rolePanel' class='card center'>
+    <h1>버스 탑승 확인 시스템</h1>
+    <p class='small'>역할을 선택하세요.</p>
+    <select id='roleSelect'>
+      <option value=''>-- 역할 선택 --</option>
+      <option value='user'>학생</option>
+      <option value='helper'>도우미 / 관리자</option>
+    </select>
+    <button id='roleBtn'>선택</button>
+  </div>
+
+  <div id='loginPanel' class='card' style='display:none'>
+    <h2>학생 계정 로그인</h2>
+    <p class='small'>학교 구글 계정으로 로그인하세요.</p>
+    <label>구글 이메일</label>
+    <input id='googleEmail' placeholder='예: student@school.go.kr'>
+    <button id='googleLoginBtn'>로그인</button>
+    <div id='loginMsg' class='small'></div>
+  </div>
+
+  <div id='namePanel' class='card' style='display:none'>
+    <h2>학생 이름 입력</h2>
+    <label>이름</label>
+    <input id='studentNameInput' placeholder='예: 홍길동'>
+    <button id='showQrBtn'>확인</button>
+  </div>
+
+  <div id='qrPanel' class='card center' style='display:none'>
+    <h2>내 QR 코드</h2>
+    <div id='qrArea'></div>
+    <div id='qrLabel' class='success' style='margin-top:12px'></div>
+  </div>
+
+</div>
+
+<script>
+function makeId(){
+  return 'STU-' + Math.random().toString(36).substring(2,8).toUpperCase();
+}
+
+function getStudents(){ return JSON.parse(localStorage.getItem('students')||'{}'); }
+function saveStudents(obj){ localStorage.setItem('students', JSON.stringify(obj)); }
+
+document.getElementById('roleBtn').onclick = ()=>{
+  const role = document.getElementById('roleSelect').value;
+  if(role==='user'){
+    document.getElementById('rolePanel').style.display='none';
+    document.getElementById('loginPanel').style.display='block';
+  } else if(role==='helper'){
+    alert('도우미 및 관리자 기능은 다음 단계에서 개발할게!');
+  }
+};
+
+document.getElementById('googleLoginBtn').onclick = ()=>{
+  const email = document.getElementById('googleEmail').value.trim();
+  if(!email || !email.includes('@')){
+    document.getElementById('loginMsg').innerText='올바른 학교 계정을 입력하세요.';
+    return;
+  }
+  document.getElementById('loginPanel').style.display='none';
+  document.getElementById('namePanel').style.display='block';
+};
+
+document.getElementById('showQrBtn').onclick = ()=>{
+  const name = document.getElementById('studentNameInput').value.trim();
+  if(!name){ alert('이름을 입력하세요'); return; }
+
+  const students = getStudents();
+
+  if(!students[name]){
+    students[name] = { id: makeId() };
+    saveStudents(students);
+  }
+
+  const id = students[name].id;
+
+  document.getElementById('namePanel').style.display='none';
+  document.getElementById('qrPanel').style.display='block';
+
+  document.getElementById('qrArea').innerHTML='';
+  new QRCode(document.getElementById('qrArea'), { text:id, width:200, height:200 });
+
+  document.getElementById('qrLabel').innerText = `${name} 님의 QR 코드 (${id})`;
+};
+</script>
+
+</body>
+</html>
